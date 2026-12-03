@@ -233,7 +233,7 @@ def get_options():
             reason = "incremental compilation"
         elif options.object_files_being_linked:
             reason = "object files being linked"
-        elif options.object_files_being_linked:
+        elif options.libraries_being_linked:
             reason = "library other than C standard library used"
         elif options.threads_used:
             reason = "threads used"
@@ -426,7 +426,9 @@ def parse_clang_arg(arg, options):
         )
         options.incremental_compilation = True
     elif arg.startswith("-l"):
-        options.libraries_being_linked = True
+        # libm and libc are part of the C standard library (dcc links -lm anyway)
+        if arg not in ("-lm", "-lc"):
+            options.libraries_being_linked = True
     elif arg == "-Werror":
         options.treat_warnings_as_errors = True
     elif arg == "-pthreads":
